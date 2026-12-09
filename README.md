@@ -2,7 +2,7 @@
 
 - **Student Name:** Imanishimwe Kersy Merissa
 - **API Used:** [DummyJSON Products API](https://dummyjson.com/products)
-- **Live Deployed Link:** [View Live App](#)
+- **Live Deployed Link:** [View Live App](https://week5-async-data-explorer2.onrender.com)
 - **Video Walkthrough Link:** [Watch Video Demonstration](#)
 
 ## Features Included
