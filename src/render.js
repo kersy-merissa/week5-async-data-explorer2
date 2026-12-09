@@ -32,6 +32,11 @@ export function render(state, handlers) {
     return;
   }
 
+  // Remember if the search box was being used, so we can restore it after re-render
+  const active = document.activeElement;
+  const hadFocus = active?.id === "search-input";
+  const cursorPos = hadFocus ? active.selectionStart : 0;
+
   app.innerHTML = `
     <div class="max-w-7xl mx-auto p-4 md:p-8">
       <header class="mb-8">
@@ -40,25 +45,29 @@ export function render(state, handlers) {
       </header>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <input 
-          type="text" 
-          id="search-input" 
-          placeholder="Search products..." 
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Search products..."
           value="${escapeHTML(state.query)}"
           class="border border-gray-300 p-3 rounded-lg bg-white"
           aria-label="Search products"
         />
-        
+
         <select id="filter-select" class="border border-gray-300 p-3 rounded-lg bg-white" aria-label="Filter by category">
           <option value="all">All Categories</option>
-          ${state.categories.map(cat => `<option value="${cat}" ${state.filter === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+          ${state.categories.map((cat) => {
+            const value = typeof cat === "string" ? cat : cat.slug;
+            const label = typeof cat === "string" ? cat : cat.name;
+            return `<option value="${escapeHTML(value)}" ${state.filter === value ? "selected" : ""}>${escapeHTML(label)}</option>`;
+          }).join("")}
         </select>
 
         <select id="sort-select" class="border border-gray-300 p-3 rounded-lg bg-white" aria-label="Sort products">
           <option value="default">Default Sort</option>
-          <option value="price-asc" ${state.sort === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
-          <option value="price-desc" ${state.sort === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
-          <option value="name" ${state.sort === 'name' ? 'selected' : ''}>Name: A–Z</option>
+          <option value="price-asc" ${state.sort === "price-asc" ? "selected" : ""}>Price: Low to High</option>
+          <option value="price-desc" ${state.sort === "price-desc" ? "selected" : ""}>Price: High to Low</option>
+          <option value="name" ${state.sort === "name" ? "selected" : ""}>Name: A–Z</option>
         </select>
       </div>
 
@@ -85,7 +94,7 @@ export function render(state, handlers) {
                 <span class="text-blue-600 text-sm font-medium underline">Details</span>
               </div>
             </button>
-          `).join('')}
+          `).join("")}
         </div>
       `}
     </div>
@@ -96,12 +105,24 @@ export function render(state, handlers) {
     </dialog>
   `;
 
-  document.querySelectorAll(".product-card").forEach(card => {
+  // Put the cursor back in the search box
+  if (hadFocus) {
+    const input = document.querySelector("#search-input");
+    input.focus();
+    input.setSelectionRange(cursorPos, cursorPos);
+  }
+
+  document.querySelectorAll(".product-card").forEach((card) => {
     card.addEventListener("click", () => handlers.onSelectProduct(card.dataset.id));
   });
 
   const modal = document.querySelector("#details-modal");
   document.querySelector("#close-modal")?.addEventListener("click", () => modal.close());
+
+  // When the modal closes (button or Esc), forget the selected product
+  modal.addEventListener("close", () => {
+    state.selectedProduct = null;
+  });
 
   if (state.selectedProduct) {
     document.querySelector("#modal-content").innerHTML = `

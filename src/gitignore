@@ -1,3 +1,2 @@
-node_modules
-dist
-.DS_Storee
+git mv src/gitignore .gitignore 2>/dev/null || mv src/gitignore .gitignore
+printf "node_modules\ndist\n.DS_Store\n" > .gitignore

@@ -1,5 +1,4 @@
-JavaScript
-import { getProducts, getProduct, getCategoriesAndProducts } from "./api.js";
+import { getProduct, getCategoriesAndProducts } from "./api.js";
 import { render } from "./render.js";
 
 const state = {
@@ -53,6 +52,7 @@ function updateUI() {
         updateUI();
       } catch (err) {
         console.error("Failed to load details", err);
+        alert("Could not load product details. Please try again.");
       }
     }
   });

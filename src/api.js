@@ -8,7 +8,7 @@ export async function getJSON(url) {
   return response.json();
 }
 
-export const getProducts = () => getJSON(`${BASE}/products?limit=100`);
+
 export const getProduct = (id) => getJSON(`${BASE}/products/${id}`);
 
 export const getCategoriesAndProducts = async () => {
